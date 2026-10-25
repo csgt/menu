@@ -1,94 +1,104 @@
-<?php 
+<?php
 
 namespace Csgt\Menu;
-use Config, View, Exception;
 
-class Menu {
-	
-	protected $texto;
-	protected $matriz;
+class Menu
+{
+    protected $texto = '';
 
-	function generarNivel($aID, $aNivel) {
-		$primero = true;
-		foreach ($this->matriz[$aID] AS $item) {
-			switch ($aNivel) {
-				case 1:
-					$estiloUL = 'nav navbar-nav';
-					$estiloLI  = 'dropdown';
-					break;
-				case 2:
-					$estiloUL = 'dropdown-menu';
-					$estiloLI = 'dropdown-submenu';
-					break;
-				default:
-					$estiloUL = 'dropdown-menu';
-					$estiloLI = 'dropdown-submenu';
-					break;
-			}
+    protected $matriz = array();
 
-			if(config('csgtmenu.usarLang')===true) {
-				$titulo = trans('csgtmenu::titulos.' . $item['titulo']);
-			}
-			else {
-				$titulo = $item['titulo'];
-			}
+    protected function generarNivel($aID, $aNivel)
+    {
+        if (!isset($this->matriz[$aID])) {
+            return;
+        }
 
-			if ($primero) $this->texto .= "<ul class='" . $estiloUL . "'>";			
-			$this->texto .= "<li class='csgtmenu" . $item['menuid'] . ($item['ruta']==''?" " . $estiloLI :"") . "'>";
-			
-			$icon = "<span class=\"glyphicon " . $item['icono'] . "\"></span>";
-			
-			if ($item['ruta']=='') {
-				if ($aNivel==1) {
-					$this->texto .= "<a class='dropdown-toggle' data-toggle='dropdown' href='#'>";
-					if ($item['icono']<>'') $this->texto .= $icon;
-					$this->texto .= $titulo . "<b class='caret'></b></a>";
-				}
-				else {
-					$this->texto .= "<a tabindex='-1' href='#'>";
-					if ($item['icono']<>'') $this->texto .= $icon;
-					$this->texto .= $titulo . "</a>";
-				}
-				$this->generarNivel($item['menuid'], $aNivel+1);
-			}
+        $primero = true;
 
-			elseif ($item['ruta']=='/') {
-				$this->texto .= "<a href='" . $item['ruta'] . "'>";
-				if ($item['icono']<>'') $this->texto .= $icon;
-				$this->texto .= $titulo . "</a>";
-			}
+        foreach ($this->matriz[$aID] as $item) {
+            if ($aNivel === 1) {
+                $estiloUL = 'nav navbar-nav';
+                $estiloLI = 'dropdown';
+            } else {
+                $estiloUL = 'dropdown-menu';
+                $estiloLI = 'dropdown-submenu';
+            }
 
-			else {
-				$this->texto .= "<a href='" . route($item['ruta']) . "'>";
-				if ($item['icono']<>'') $this->texto .= $icon;
-			  $this->texto .= $titulo . "</a>";
-			}
-			
-			$this->texto .="</li>";
-			$primero=false;
-		}
-		if (!$primero)  $this->texto .= "</ul>";
-	}
+            $titulo = config('csgtmenu.usarLang') === true
+                ? trans('csgtmenu::titulos.' . $item['titulo'])
+                : $item['titulo'];
 
-	function generarMenu($aMenuItems) {
-		$padreAnt = 'Primero';
-		$k=0;
-		if (sizeof($aMenuItems)==0) 
-			return view('csgtmenu::menutemplate')->with('elMenu', '&nbsp;')->render();
+            if ($primero) {
+                $this->texto .= "<ul class='" . $estiloUL . "'>";
+            }
 
-			foreach($aMenuItems as $m) {
-				$m = (object)$m;
-				$padreID = (int)$m->padreid;
-				if ($padreID<>$padreAnt) $k=0;
-				foreach (config('csgtmenu.campos') as $key=>$val) {
-					$this->matriz[$padreID][$k][$key] = $m->$val;
-				}
+            $this->texto .= "<li class='csgtmenu" . $item['menuid']
+                . ($item['ruta'] === '' ? ' ' . $estiloLI : '') . "'>";
 
-				$k++;
-				$padreAnt = $padreID;
-			}
+            $icon = '<span class="glyphicon ' . $item['icono'] . '"></span>';
 
-			$this->generarNivel(0,1);
-			return view('csgtmenu::menutemplate')->with('elMenu', $this->texto)->render();
-	}
+            if ($item['ruta'] === '') {
+                if ($aNivel === 1) {
+                    $this->texto .= "<a class='dropdown-toggle' data-toggle='dropdown' href='#'>";
+                    $this->appendIcon($item, $icon);
+                    $this->texto .= $titulo . "<b class='caret'></b></a>";
+                } else {
+                    $this->texto .= "<a tabindex='-1' href='#'>";
+                    $this->appendIcon($item, $icon);
+                    $this->texto .= $titulo . '</a>';
+                }
+
+                $this->generarNivel($item['menuid'], $aNivel + 1);
+            } elseif ($item['ruta'] === '/') {
+                $this->texto .= "<a href='/'>";
+                $this->appendIcon($item, $icon);
+                $this->texto .= $titulo . '</a>';
+            } else {
+                $this->texto .= "<a href='" . route($item['ruta']) . "'>";
+                $this->appendIcon($item, $icon);
+                $this->texto .= $titulo . '</a>';
+            }
+
+            $this->texto .= '</li>';
+            $primero = false;
+        }
+
+        if (!$primero) {
+            $this->texto .= '</ul>';
+        }
+    }
+
+    protected function appendIcon(array $item, $icon)
+    {
+        if ($item['icono'] !== '') {
+            $this->texto .= $icon;
+        }
+    }
+
+    public function generarMenu($aMenuItems)
+    {
+        $this->texto = '';
+        $this->matriz = array();
+
+        if (count($aMenuItems) === 0) {
+            return view('csgtmenu::menutemplate')->with('elMenu', '&nbsp;')->render();
+        }
+
+        foreach ($aMenuItems as $menuItem) {
+            $menuItem = (object) $menuItem;
+            $padreID = (int) $menuItem->padreid;
+            $item = array();
+
+            foreach (config('csgtmenu.campos') as $key => $field) {
+                $item[$key] = $menuItem->$field;
+            }
+
+            $this->matriz[$padreID][] = $item;
+        }
+
+        $this->generarNivel(0, 1);
+
+        return view('csgtmenu::menutemplate')->with('elMenu', $this->texto)->render();
+    }
 }

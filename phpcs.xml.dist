@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<ruleset name="CSGT Menu">
+    <description>PSR-12 coding standard for the CSGT Menu package.</description>
+    <file>src</file>
+    <file>tests</file>
+    <exclude-pattern>*.blade.php</exclude-pattern>
+    <arg name="extensions" value="php"/>
+    <arg name="colors"/>
+    <rule ref="PSR12">
+        <exclude name="PSR1.Classes.ClassDeclaration.MissingNamespace"/>
+    </rule>
+</ruleset>

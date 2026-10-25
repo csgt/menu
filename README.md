@@ -1,70 +1,64 @@
-# :package_name
+# CSGT Menu
 
-[![Latest Version on Packagist][ico-version]][link-packagist]
-[![Software License][ico-license]](LICENSE.md)
-[![Build Status][ico-travis]][link-travis]
-[![Coverage Status][ico-scrutinizer]][link-scrutinizer]
-[![Quality Score][ico-code-quality]][link-code-quality]
-[![Total Downloads][ico-downloads]][link-downloads]
+Configurable Bootstrap menu rendering for Laravel 5 through 13.
 
-**Note:** Replace ```:author_name``` ```:author_username``` ```:author_website``` ```:author_email``` ```:package_name``` ```:package_description``` with their correct values in [README.md](README.md), [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), [LICENSE.md](LICENSE.md) and [composer.json](composer.json) files, then delete this line.
+## Requirements
 
-This is where your description should go. Try and limit it to a paragraph or two, and maybe throw in a mention of what
-PSRs you support to avoid any confusion with users and contributors.
+- PHP 5.5.9 or newer
+- Laravel 5.1 through 13
 
-## Install
+## Installation
 
-Via Composer
+Install the package with Composer:
 
-``` bash
-$ composer require league/:package_name
+```bash
+composer require csgt/menu
+```
+
+Laravel 5.5 and newer discover the provider and `Menu` alias automatically. On
+Laravel 5.1 through 5.4, add `Csgt\Menu\MenuServiceProvider` to the `providers`
+array and `Csgt\Menu\Menu` as the `Menu` alias in `config/app.php`.
+
+Publish optional package resources with the tags `config`, `lang`, or
+`migrations`:
+
+```bash
+php artisan vendor:publish --provider="Csgt\Menu\MenuServiceProvider" --tag=config
 ```
 
 ## Usage
 
-``` php
-$skeleton = new League\Skeleton();
-echo $skeleton->echoPhrase('Hello, League!');
+Menu items may be arrays or objects. The field mapping is configurable in
+`csgtmenu.php`.
+
+```php
+$items = array(
+    array(
+        'menuid' => 1,
+        'padreid' => 0,
+        'nombre' => 'Reports',
+        'ruta' => 'reports.index',
+        'icono' => 'glyphicon-list',
+    ),
+);
+
+$html = (new Csgt\Menu\Menu())->generarMenu($items);
 ```
 
-## Change log
+An empty route creates a parent dropdown, `/` creates a direct home link, and
+other values are resolved as named Laravel routes.
 
-Please see [CHANGELOG](CHANGELOG.md) for more information what has changed recently.
+## Development
 
-## Testing
-
-``` bash
-$ composer test
+```bash
+composer test
+composer format:check
+composer format
 ```
 
-## Contributing
-
-Please see [CONTRIBUTING](CONTRIBUTING.md) for details.
-
-## Security
-
-If you discover any security related issues, please email :author_email instead of using the issue tracker.
-
-## Credits
-
-- [:author_name][link-author]
-- [All Contributors][link-contributors]
+`composer format:check` enforces PSR-12 for PHP sources. Blade templates are
+excluded because Blade markup is not plain PHP.
 
 ## License
 
-The MIT License (MIT). Please see [License File](LICENSE.md) for more information.
-
-[ico-version]: https://img.shields.io/packagist/v/league/:package_name.svg?style=flat-square
-[ico-license]: https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square
-[ico-travis]: https://img.shields.io/travis/thephpleague/:package_name/master.svg?style=flat-square
-[ico-scrutinizer]: https://img.shields.io/scrutinizer/coverage/g/thephpleague/:package_name.svg?style=flat-square
-[ico-code-quality]: https://img.shields.io/scrutinizer/g/thephpleague/:package_name.svg?style=flat-square
-[ico-downloads]: https://img.shields.io/packagist/dt/league/:package_name.svg?style=flat-square
-
-[link-packagist]: https://packagist.org/packages/league/:package_name
-[link-travis]: https://travis-ci.org/thephpleague/:package_name
-[link-scrutinizer]: https://scrutinizer-ci.com/g/thephpleague/:package_name/code-structure
-[link-code-quality]: https://scrutinizer-ci.com/g/thephpleague/:package_name
-[link-downloads]: https://packagist.org/packages/league/:package_name
-[link-author]: https://github.com/:author_username
-[link-contributors]: ../../contributors
+This package is available under the MIT License.
