@@ -49,7 +49,7 @@ The markup is final: it already has the Bootstrap Collapse attributes, the caret
 </li>
 ```
 
-Render it inside `<ul class="nav nav-pills flex-column flex-nowrap" data-csgt-sidebar-menu>`. The `data-csgt-sidebar-menu` attribute is also the accordion parent, so only one branch per level stays open. Bootstrap's JavaScript (Collapse) must be loaded. Do not call `enhanceSidebarMenu` from `@csgt/sidebar` with this markup; keep `@csgt/sidebar/sidebar.css` and the optional `SidebarSearch`.
+Render it inside `<ul class="nav nav-pills flex-column flex-nowrap" data-csgt-sidebar-menu>`. The `data-csgt-sidebar-menu` attribute is also the accordion parent, so only one branch per level stays open. Bootstrap's JavaScript (Collapse) must be loaded. Use it with `@csgt/sidebar` ^5, which only needs `@csgt/sidebar/sidebar.css` and the optional `SidebarSearch`.
 
 ## Upgrading from ^8.0
 
