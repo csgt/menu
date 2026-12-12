@@ -31,20 +31,25 @@ $html = (new \Csgt\Menu\Menu)->getMenu($collection);
 ['route' => 'inventory.products.index', 'parent_route' => 'inventory', 'name' => 'Products', 'icon' => 'fas fa-box', 'has_children' => false]
 ```
 
-`params` is optional and is passed to `route()`. `name` goes through `__()`, so it can be a translation key. The link whose `route` equals `session('menu-selected')` gets the `active` class.
+`params` is optional and is passed to `route()`. `name` goes through `__()`, so it can be a translation key. The link whose `route` equals `session('menu-selected')` gets the `active` class and `aria-current="page"`, and its ancestors are rendered open.
 
 ## Markup
 
+The markup is final: it already has the Bootstrap Collapse attributes, the carets, the open branches (every ancestor of the active link) and `aria-current`. The browser does not rewrite it, so the menu does not shift on load.
+
 ```html
 <li class="nav-item">
-    <a href="#" class="nav-link"><i class="nav-icon fas fa-box"></i><span>Inventory</span></a>
-    <ul class="nav-treeview">
-        <li class="nav-item"><a href="/products" class="active nav-link"><span>Products</span></a></li>
+    <button type="button" class="nav-link w-100 text-start d-flex align-items-baseline gap-2"
+        data-bs-toggle="collapse" data-bs-target="#csgt-menu-branch-1" aria-controls="csgt-menu-branch-1" aria-expanded="true">
+        <i class="nav-icon fas fa-box"></i><span>Inventory</span><span class="dropdown-toggle ms-auto" aria-hidden="true"></span>
+    </button>
+    <ul id="csgt-menu-branch-1" class="nav flex-column flex-nowrap collapse show ms-3 ps-2 border-start" data-bs-parent="[data-csgt-sidebar-menu]">
+        <li class="nav-item"><a href="/products" class="nav-link d-flex align-items-baseline gap-2 active" aria-current="page"><span>Products</span></a></li>
     </ul>
 </li>
 ```
 
-Render it inside `<ul data-csgt-sidebar-menu>` and call `enhanceSidebarMenu` from `@csgt/sidebar`. The adapter adds the collapse behaviour and carets, and opens the ancestors of the `.active` link.
+Render it inside `<ul class="nav nav-pills flex-column flex-nowrap" data-csgt-sidebar-menu>`. The `data-csgt-sidebar-menu` attribute is also the accordion parent, so only one branch per level stays open. Bootstrap's JavaScript (Collapse) must be loaded. Calling `enhanceSidebarMenu` from `@csgt/sidebar` is no longer needed for this markup; keep `@csgt/sidebar/sidebar.css` and the optional `SidebarSearch`.
 
 ## Upgrading from ^8.0
 
