@@ -5,53 +5,54 @@ class Menu
 {
     protected $text;
 
+    /**
+     * Renders the menu markup expected by @csgt/sidebar.
+     *
+     * Two tree structures are supported and detected automatically:
+     *  - ids:   items with `id` and `parent_id` (root items have parent_id 0)
+     *  - names: items with `route`, `parent_route` and `has_children` (root items have a null parent_route)
+     */
     public function getMenu($aCollection)
     {
-        $this->level($aCollection, null, 0);
+        $this->text = '';
+        $byName = array_key_exists('parent_route', (array) $aCollection->first());
+
+        $this->level($aCollection, $byName, $byName ? null : 0);
 
         return $this->text;
     }
 
-    private function level($aCollection, $aParent, $depth = 0)
+    private function level($aCollection, $byName, $aParent)
     {
-        $levels = $aCollection->where('parent_route', $aParent);
-        foreach ($levels as $level) {
-            $title       = __($level["name"]);
-            $hasChildren = $level['has_children'];
+        $parentKey = $byName ? 'parent_route' : 'parent_id';
+        $idKey     = $byName ? 'route' : 'id';
 
-            if ($hasChildren) {
-                $this->text .= "<li class=\"nav-item has-treeview\">
-                    <a href=\"#\" class=\"nav-link\">";
+        foreach ($aCollection->where($parentKey, $aParent) as $level) {
+            $hasChildren = $byName
+                ? (bool) $level['has_children']
+                : $aCollection->where('parent_id', $level['id'])->isNotEmpty();
 
-                if ($level["icon"] != "") {
-                    $this->text .= "<i class=\"nav-icon " . $level["icon"] . "\"></i>";
-                }
-
-                $this->text .= "
-                        <p>
-                            " . $title . "
-                            <i class=\"nav-arrow bi bi-chevron-right\"></i>
-                        </p>
-                    </a>
-                    <ul class=\"nav nav-treeview\">";
-
-            } else {
-                $this->text .= "<li class=\"nav-item\"" . $this->navMargin($depth) . ">";
-                $this->text .= '<a href="' . route($level['route'], $level['params'] ?? []) . "\" class=\"nav-link\">";
-                if ($level["icon"] != "") {
-                    $this->text .= "<i class=\"nav-icon " . $level["icon"] . "\"></i>";
-                }
-                $this->text .= "<p>" . $title . "</p>";
-                $this->text .= "</a>";
-            }
-
-            $this->level($aCollection, $level["route"], $depth + 1);
-            $this->text .= ($hasChildren ? "</ul>" : "") . "</li>";
+            $this->item($level, $hasChildren);
+            $this->level($aCollection, $byName, $level[$idKey]);
+            $this->text .= ($hasChildren ? '</ul>' : '') . '</li>';
         }
     }
 
-    private function navMargin($depth)
+    private function item($level, $hasChildren)
     {
-        return " style=\"margin-left: " . ($depth * 15) . "px;\"";
+        $class = '';
+        if ($hasChildren) {
+            $href = '#';
+        } else {
+            $href = route($level['route'], $level['params'] ?? []);
+            if (session()->get('menu-selected') == $level['route']) {
+                $class = 'active ';
+            }
+        }
+
+        $icon = ($level['icon'] ?? '') != '' ? '<i class="nav-icon ' . $level['icon'] . '"></i>' : '';
+
+        $this->text .= '<li class="nav-item"><a href="' . $href . '" class="' . $class . 'nav-link">' . $icon
+            . '<span>' . __($level['name']) . '</span></a>' . ($hasChildren ? '<ul class="nav-treeview">' : '');
     }
 }

@@ -1,6 +1,6 @@
 {
     "name": "csgt/menu",
-    "description": "AdminLTE bootstrap menu generator",
+    "description": "@csgt/sidebar menu generator",
     "authors": [
         {
             "name": "Softlogic",
