@@ -51,6 +51,12 @@ The markup is final: it already has the Bootstrap Collapse attributes, the caret
 
 Render it inside `<ul class="nav nav-pills flex-column flex-nowrap" data-csgt-sidebar-menu>`. The `data-csgt-sidebar-menu` attribute is also the accordion parent, so only one branch per level stays open. Bootstrap's JavaScript (Collapse) must be loaded. Use it with `@csgt/sidebar`, which only needs `@csgt/sidebar/sidebar.css` and the optional `SidebarSearch`.
 
+## `@csgt/sidebar` 5 (Vue layout)
+
+`@csgt/sidebar` ^5 does not use this markup: `<csgt-layout>` renders the menu in Vue from the JSON that `\Csgt\Utils\Menu::nodes()` (`csgt/utils` ^10.1) returns. `getMenu()` is still the way to get server-rendered HTML for `@csgt/sidebar` 4, or for the `#menu` slot of `<csgt-layout>` when an app needs custom menu HTML.
+
+Translations are published to `lang/vendor/csgtmenu` (`app()->langPath()`), no longer to `resources/lang/vendor/csgtmenu`, from `^9.0.2`.
+
 ## Upgrading from ^8.0
 
 - `getMenu()` no longer renders AdminLTE markup (`<p>` labels, `nav-arrow`, `has-treeview`, inline margins).
