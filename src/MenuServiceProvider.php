@@ -22,7 +22,7 @@ class MenuServiceProvider extends ServiceProvider
         ], 'config');
 
         $this->publishes([
-            __DIR__ . '/resources/lang/' => base_path('/resources/lang/vendor/csgtmenu'),
+            __DIR__ . '/resources/lang/' => $this->app->langPath() . '/vendor/csgtmenu',
         ], 'lang');
     }
 

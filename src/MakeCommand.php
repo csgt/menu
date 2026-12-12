@@ -37,7 +37,7 @@ trait MakeCommand
         foreach ($aLangs as $key => $value) {
             copy(
                 __DIR__ . '/Console/stubs/make/lang/' . $key,
-                base_path('resources/lang/' . $value)
+                app()->langPath() . '/' . $value
             );
         }
     }
